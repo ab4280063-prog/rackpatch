@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rack Patch 380x32 · Patch de Tomadas Multivias</title>
+  <meta name="description"
+    content="Sistema de controle e patch de tomadas multivias para racks de energia com 72 saídas paralelas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#141923">
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="cordova.js" defer></script>
+  <script src="js/app.js" defer></script>
+
+</head>
+
+<body>
+  <div id="app-shell" class="no-print app-shell">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 22v-5" />
+              <path d="M9 8V2" />
+              <path d="M15 8V2" />
+              <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+            </svg>
+          </div>
+          <h1 class="brand-title">Rack Patch 380x32</h1>
+          <a id="btn-youtube-channel" href="#" target="_blank" rel="noopener noreferrer" class="youtube-nav-btn"
+            title="Canal no YouTube" aria-label="Canal no YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#FF0000"
+                d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
+              <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12z" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="navbar-actions">
+          <button type="button" id="btn-open-labels" class="btn btn-surface" title="Etiquetas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+            </svg>
+            <span class="hide-xs">Etiquetas</span>
+          </button>
+
+          <button type="button" id="btn-download-pdf" class="btn btn-surface"
+            title="Baixar detalhamento de patch em PDF">
+            <svg class="icon-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+              <path d="M10 9H8" />
+              <path d="M16 13H8" />
+              <path d="M16 17H8" />
+            </svg>
+            <span class="hide-xs">Baixar PDF</span>
+          </button>
+
+          <button type="button" id="btn-clear-all" class="btn btn-surface btn-danger-hover"
+            title="Limpar todas as tomadas" aria-label="Limpar todas as tomadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+            <span class="hide-sm">Limpar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="container main-content">
+      <!-- Event Racks Switcher Bar -->
+      <section aria-label="Racks do Evento" class="card racks-bar">
+        <div id="racks-tabs" class="racks-tabs"></div>
+        <div class="racks-actions">
+          <button type="button" id="btn-rename-rack" class="btn btn-sm btn-surface" title="Renomear rack"
+            aria-label="Renomear rack">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+            </svg>
+            <span class="hide-xs">Renomear</span>
+          </button>
+
+          <button type="button" id="btn-delete-rack" class="btn btn-sm btn-danger hidden" title="Excluir rack"
+            aria-label="Excluir rack">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Rack View -->
+      <div id="view-rack" class="rack-layout">
+        <div class="rack-column">
+          <!-- Multivia / Sector Filter Bar -->
+          <div id="sector-filter-bar" class="card sector-bar hidden" role="region"
+            aria-label="Filtro por setor de multivia"></div>
+
+          <!-- 3 Physical Rack Modules -->
+          <div id="rack-modules" class="rack-modules"></div>
+        </div>
+
+        <!-- Active Outlet Patch Editor -->
+        <aside class="card editor-card">
+          <div class="editor-header">
+            <div class="editor-header-cell">
+              <span class="micro-label">Tomada ativa</span>
+              <strong id="editor-active-outlet" class="editor-outlet-title">T1A</strong>
+            </div>
+
+            <button type="button" id="btn-select-parallel" class="editor-header-cell editor-header-btn"
+              title="Alternar para tomada paralela">
+              <span class="micro-label">Paralela (Par)</span>
+              <strong id="editor-parallel-title" class="editor-parallel-title">T1B · Livre</strong>
+              <span id="editor-parallel-sub" class="editor-parallel-sub"></span>
+            </button>
+
+            <button type="button" id="btn-next-free" class="editor-header-cell editor-header-btn"
+              title="Ir para próxima tomada livre">
+              <span class="micro-label">Navegação</span>
+              <span class="editor-nav-link">Próx. livre →</span>
+            </button>
+          </div>
+
+          <form id="patch-form" class="editor-form">
+            <div>
+              <div class="field-header">
+                <span class="field-label">Cor da ponta / cabo</span>
+                <span id="selected-color-label" class="selected-color-label"></span>
+              </div>
+              <div id="color-grid" class="color-grid" role="radiogroup" aria-label="Cor da ponta / cabo"></div>
+            </div>
+
+            <div>
+              <label for="input-via" class="field-label">Número da via</label>
+              <div class="via-stepper">
+                <button type="button" id="btn-via-minus" class="stepper-btn" aria-label="Diminuir número da via">
+                  −
+                </button>
+                <input id="input-via" type="number" min="1" max="999" value="1" class="input via-input" />
+                <button type="button" id="btn-via-plus" class="stepper-btn" aria-label="Aumentar número da via">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-fields-pair">
+              <div>
+                <label for="input-sector" class="field-label">Multivia / setor</label>
+                <input id="input-sector" type="text" placeholder="Ex: Grid 1 Esq, Palco, Frente" class="input" />
+                <div id="recent-sectors" class="recent-sectors"></div>
+              </div>
+
+              <div>
+                <label for="input-fixture" class="field-label">Aparelho / refletor</label>
+                <input id="input-fixture" type="text" placeholder="Ex: Beam 7R 01, Ribalta, Cob" class="input" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <span>Avançar para próxima tomada (+1 via)</span>
+              <input type="checkbox" id="input-auto-advance" checked />
+            </label>
+
+            <div class="editor-actions">
+              <button type="button" id="btn-remove-patch" class="btn btn-lg btn-danger hidden">
+                Remover
+              </button>
+              <button type="submit" id="btn-save-patch" class="btn btn-lg btn-primary flex-1">
+                Petchear T1A
+              </button>
+            </div>
+          </form>
+        </aside>
+      </div>
+
+      <!-- Table View -->
+      <section id="view-table" class="card table-card hidden" aria-label="Tabela de Patch">
+        <div class="table-toolbar">
+          <div class="table-filters">
+            <div class="segmented">
+              <button type="button" data-status="all" class="seg-btn active">
+                Todas (72)
+              </button>
+              <button type="button" data-status="patched" class="seg-btn">
+                Patcheadas (0)
+              </button>
+              <button type="button" data-status="free" class="seg-btn">
+                Livres (72)
+              </button>
+            </div>
+
+            <div class="table-selects">
+              <select id="table-color-filter" aria-label="Filtrar por cor do cabo" class="select">
+                <option value="all">Todas as cores</option>
+              </select>
+
+              <select id="table-sector-filter" aria-label="Filtrar por setor de multivia" class="select hidden">
+                <option value="all">Todos os setores</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <input id="table-search" type="text" placeholder="Buscar tomada, setor, aparelho..."
+              class="input search-input" />
+          </div>
+        </div>
+
+        <div id="table-empty" class="empty-state hidden">
+          <p class="empty-title">Nenhuma tomada encontrada para este filtro</p>
+          <p class="empty-sub">Ajuste a busca ou alterne para visualizar todas as 72 saídas.</p>
+          <button type="button" id="btn-reset-table-filters" class="btn btn-primary">
+            Mostrar todas
+          </button>
+        </div>
+
+        <div id="table-mobile-list" class="mobile-patch-cards"></div>
+
+        <div id="table-wrap" class="table-wrap">
+          <table class="patch-table">
+            <thead>
+              <tr>
+                <th>Tomada</th>
+                <th>Par</th>
+                <th>Cor da Ponta</th>
+                <th class="text-right">Via</th>
+                <th>Multivia / Setor</th>
+                <th>Aparelho / Refletor</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DMX View -->
+      <div id="view-dmx" class="rack-layout hidden">
+        <div class="rack-column">
+          <section aria-label="Configuração de Caixinhas DMX" class="card dmx-config-bar">
+            <div class="dmx-config-info">
+              <div class="dmx-title-row">
+                <h2 class="dmx-title">Caixinhas DMX (4 vias)</h2>
+                <span id="dmx-summary" class="dmx-summary">0/32 portas ativas</span>
+              </div>
+            </div>
+            <div class="dmx-controls">
+              <span class="dmx-qty-label">Qtd. de caixinhas:</span>
+              <div class="dmx-stepper">
+                <button type="button" id="btn-dmx-box-minus" class="dmx-qty-btn"
+                  aria-label="Diminuir quantidade de caixinhas">
+                  −
+                </button>
+                <input id="input-dmx-box-count" type="number" min="1" max="24" value="4"
+                  aria-label="Quantidade de caixinhas DMX" class="input dmx-qty-input" />
+                <button type="button" id="btn-dmx-box-plus" class="dmx-qty-btn"
+                  aria-label="Aumentar quantidade de caixinhas">
+                  +
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div id="dmx-sector-filter-bar" class="card sector-bar hidden" role="region"
+            aria-label="Filtro por setor DMX"></div>
+
+          <div id="dmx-boxes-grid" class="dmx-boxes-grid"></div>
+        </div>
+
+        <aside class="card editor-card">
+          <div class="editor-header">
+            <div class="editor-header-cell">
+              <span class="micro-label">Selecionada</span>
+              <strong id="dmx-editor-active" class="editor-outlet-title">Cx1 · Entrada 1</strong>
+            </div>
+
+            <button type="button" id="btn-dmx-opposite" class="editor-header-cell editor-header-btn"
+              title="Alternar entre Entrada e Saída desta via">
+              <span id="dmx-editor-opp-label" class="micro-label">Ver Saída</span>
+              <strong id="dmx-editor-opp-title" class="editor-parallel-title">Saída 1 · Livre</strong>
+              <span id="dmx-editor-opp-sub" class="editor-parallel-sub"></span>
+            </button>
+
+            <button type="button" id="btn-dmx-next-free" class="editor-header-cell editor-header-btn"
+              title="Ir para próxima porta DMX livre">
+              <span class="micro-label">Pular para</span>
+              <span class="editor-nav-link">Próx. livre →</span>
+            </button>
+          </div>
+
+          <div id="dmx-clone-hint" class="dmx-editor-banner">
+            Configurando <strong>Caixinha 1 · Entrada 1</strong>: ao salvar, copia a <strong class="dmx-guide-out">Saída
+              1</strong> automaticamente.
+          </div>
+
+          <form id="dmx-patch-form" class="editor-form">
+            <div>
+              <div class="field-header">
+                <span class="field-label">1. Cor do cabo DMX</span>
+                <span id="dmx-selected-color-label" class="selected-color-label"></span>
+              </div>
+              <div id="dmx-color-grid" class="color-grid" role="radiogroup" aria-label="Cor do cabo DMX"></div>
+            </div>
+
+            <div>
+              <label for="input-dmx-via" class="field-label">2. Número da via (Entrada 1 a 4)</label>
+              <div class="via-stepper">
+                <button type="button" id="btn-dmx-via-minus" class="stepper-btn"
+                  aria-label="Diminuir número da via DMX">
+                  −
+                </button>
+                <input id="input-dmx-via" type="number" min="1" max="4" value="1" class="input via-input" />
+                <button type="button" id="btn-dmx-via-plus" class="stepper-btn" aria-label="Aumentar número da via DMX">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-fields-pair">
+              <div>
+                <label for="input-dmx-sector" class="field-label">3. Setor ou universo DMX</label>
+                <input id="input-dmx-sector" type="text" placeholder="Ex: Universo A, Grid Frente, Palco"
+                  class="input" />
+              </div>
+
+              <div>
+                <label for="input-dmx-fixture" class="field-label">4. Aparelho / equipamento</label>
+                <input id="input-dmx-fixture" type="text" placeholder="Ex: Beam 7R, Ribalta LED, Splitter"
+                  class="input" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <span>Avançar para próxima via (+1 via)</span>
+              <input type="checkbox" id="input-dmx-auto-advance" checked />
+            </label>
+
+            <div class="editor-actions">
+              <button type="button" id="btn-dmx-remove-patch" class="btn btn-lg btn-danger hidden">
+                Remover
+              </button>
+              <button type="submit" id="btn-dmx-save-patch" class="btn btn-lg btn-primary flex-1">
+                Petchear Entrada 1
+              </button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Framework7-style Bottom Tabbar -->
+    <nav aria-label="Navegação principal" class="tabbar">
+      <div class="tabbar-inner">
+        <button type="button" id="tab-rack" class="tabbar-item active" aria-pressed="true">
+          <span class="tabbar-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect width="7" height="7" x="3" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="14" rx="1" />
+              <rect width="7" height="7" x="3" y="14" rx="1" />
+            </svg>
+          </span>
+          <span class="tabbar-label">Rack</span>
+        </button>
+
+        <button type="button" id="tab-dmx" class="tabbar-item" aria-pressed="false">
+          <span class="tabbar-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
+              <circle cx="12" cy="12" r="2" />
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
+            </svg>
+          </span>
+          <span class="tabbar-label">DMX</span>
+        </button>
+
+        <button type="button" id="tab-new-rack" class="tabbar-item">
+          <span class="tabbar-pill tabbar-pill-subtle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+          </span>
+          <span class="tabbar-label">Novo Rack</span>
+        </button>
+
+        <button type="button" id="tab-table" class="tabbar-item" aria-pressed="false">
+          <span class="tabbar-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 12h.01" />
+              <path d="M3 18h.01" />
+              <path d="M3 6h.01" />
+              <path d="M8 12h13" />
+              <path d="M8 18h13" />
+              <path d="M8 6h13" />
+            </svg>
+          </span>
+          <span class="tabbar-label">Tabela</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal: Create / Rename Rack -->
+  <div id="modal-rack-name" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h2 id="modal-rack-name-title" class="modal-title">Novo rack</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-rack-name" aria-label="Fechar">
+          ✕
+        </button>
+      </div>
+      <form id="form-rack-name" class="modal-body">
+        <label for="input-rack-name" class="field-label">Nome do rack</label>
+        <input id="input-rack-name" type="text" placeholder="Ex: Rack 02 · Grid Esquerdo" class="input" />
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-surface" data-close-modal="modal-rack-name">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-submit-rack-name" class="btn btn-primary">
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Clear / Delete -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h2 id="modal-confirm-title" class="modal-title">Confirmar</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-confirm" aria-label="Fechar">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-desc" class="confirm-desc"></p>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn btn-surface" data-close-modal="modal-confirm">
+            Cancelar
+          </button>
+          <button type="button" id="btn-confirm-action" class="btn btn-danger-solid">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Labels -->
+  <div id="modal-labels" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header modal-header-stack">
+        <div class="modal-title-row">
+          <h2 id="modal-labels-title" class="modal-title">Etiquetas do rack</h2>
+          <button type="button" class="modal-close" data-close-modal="modal-labels" aria-label="Fechar e voltar ao app"
+            title="Voltar ao app">
+            ✕
+          </button>
+        </div>
+        <div class="modal-sub-controls">
+          <select id="labels-sector-filter" aria-label="Filtrar etiquetas por setor" class="select hidden">
+            <option value="all">Todos os setores</option>
+          </select>
+          <label id="labels-empty-wrap" class="inline-check">
+            <input type="checkbox" id="labels-include-empty" />
+            <span>Incluir livres (72)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="labels-grid-wrap" class="modal-scroll-body"></div>
+
+      <div class="modal-footer">
+        <span id="labels-count" class="labels-count">0 etiqueta(s)</span>
+        <div class="modal-footer-btns">
+          <button type="button" id="btn-copy-labels" class="btn btn-surface">
+            Copiar lista
+          </button>
+          <button type="button" id="btn-print-labels" class="btn btn-surface">
+            Imprimir
+          </button>
+          <button type="button" id="btn-download-labels-pdf" class="btn btn-primary">
+            Baixar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-only Fallback Sheet -->
+  <div id="print-sheet" class="print-only"></div>
+  <!-- Print-only Fallback Sheet -->
+  <div id="print-sheet" class="print-only"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              window.location.reload();
+            }
+          });
+        });
+      });
+    }
+  </script>
+</body>
+
+</html>
+</body>
+
+</html>

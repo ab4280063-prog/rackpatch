@@ -1,0 +1,17 @@
+{
+    "name": "RackPatch Pro",
+    "short_name": "Patch",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#141923",
+    "theme_color": "#141923",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "img/play_store_512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
